@@ -1,0 +1,147 @@
+/* Undula v3 · 右键菜单 / 时钟 / 快捷键（interaction-agent 维护） */
+
+/* ---------- 通用浮层（右键菜单 / 时钟菜单共用） ---------- */
+.xy-pop {
+  position: fixed;
+  z-index: 1450;
+  min-width: 188px;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 6px;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(-6px) scale(.98);
+  transform-origin: top left;
+  pointer-events: none;
+  transition: opacity var(--dur-1) var(--ease-out), transform var(--dur-2) var(--ease-spring);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.xy-pop.open { opacity: 1; transform: none; pointer-events: auto; }
+.xy-pop-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.xy-pop-head b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xy-pop-head span {
+  font-size: 11.5px;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xy-pop-list { display: flex; flex-direction: column; gap: 1px; }
+.xy-pop-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-spring);
+}
+.xy-pop-item:hover, .xy-pop-item:focus-visible { background: rgba(255, 255, 255, .09); color: var(--ink); outline: none; }
+.xy-pop-item:active { transform: scale(.985); }
+.xy-pop-item.on { color: var(--gold-2); background: var(--wash1); }
+.xy-pop-item.is-disabled, .xy-pop-item[disabled] { opacity: .4; pointer-events: none; }
+.xy-pop-sep { height: 1px; margin: 4px 8px; background: var(--line); }
+.xy-pop-foot { padding: 8px 11px 4px; font-size: 11px; color: var(--dim); border-top: 1px solid var(--line); margin-top: 4px; }
+
+/* ---------- 歌曲右键菜单 ---------- */
+.xy-cm { min-width: 176px; }
+.xy-cm .xy-pop-list { padding-bottom: 2px; }
+
+/* ---------- 歌曲信息弹窗 ---------- */
+.xy-songinfo { display: flex; gap: 16px; align-items: flex-start; }
+.xy-songinfo .cover { width: 96px; flex: none; }
+.xy-songinfo-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.xy-songinfo-title { font-size: 15px; font-weight: 600; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; }
+.xy-songinfo-sub { font-size: 12.5px; color: var(--dim); margin-bottom: 8px; }
+.xy-info-row { display: flex; gap: 10px; padding: 3px 0; font-size: 12.5px; line-height: 1.5; border-top: 1px dashed var(--line); }
+.xy-info-row:first-of-type { border-top: 0; }
+.xy-info-k { flex: none; width: 62px; color: var(--dim); }
+.xy-info-v { flex: 1; min-width: 0; color: var(--ink-2); word-break: break-all; }
+
+/* ---------- 顶栏时钟 ---------- */
+.xy-clock-btn { position: relative; }
+.xy-clock-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 26px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--gold);
+  color: #fff;
+  font-size: 8.5px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: -.2px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--bg2);
+}
+.xy-clock-btn.xy-has-timer { color: var(--gold-2); }
+.xy-clock { min-width: 196px; }
+.xy-clock-status { font-variant-numeric: tabular-nums; }
+.xy-clock .xy-pop-item[data-min] { justify-content: space-between; }
+
+/* ---------- 快捷键设置 ---------- */
+.xy-set { display: flex; flex-direction: column; gap: 2px; }
+.xy-keyrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.xy-key-input {
+  flex: 1;
+  min-width: 150px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+.xy-key-input.recording {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--wash1);
+  color: var(--gold-2);
+}
+.xy-key-hint { font-size: 11.5px; line-height: 1.7; }
+.xy-key-field { margin-bottom: 18px; }
+
+/* ---------- 长按：关闭系统菜单/文字选择干扰 ---------- */
+.row[data-i], .card[data-song], .lp-cover, .pf-cover, .pb-cover, [data-song-cover] {
+  -webkit-touch-callout: none;
+}
+@media (max-width: 620px) {
+  .xy-pop { min-width: 168px; }
+  .xy-songinfo .cover { width: 72px; }
+}
+
+/* 定时关闭自定义分钟：自定义玻璃步进器（隐藏原生 number 上下箭头） */
+.xy-stepper{display:flex;align-items:stretch;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;transition:border-color var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out)}
+.xy-stepper:focus-within{border-color:var(--line-strong);box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 16%, transparent)}
+.xy-stepper-btn{width:42px;flex:none;border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background var(--dur-2),color var(--dur-2),transform var(--dur-1)}
+.xy-stepper-btn:hover{background:var(--wash1);color:var(--gold-2)}
+.xy-stepper-btn:active{transform:scale(.94)}
+.xy-stepper-input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:center;padding:10px 4px;outline:none;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.xy-stepper-input::-webkit-outer-spin-button,.xy-stepper-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}

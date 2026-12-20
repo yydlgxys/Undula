@@ -1,0 +1,119 @@
+/* Undula · 登录 / 账号 */
+
+/* ---------- 登录页 ---------- */
+.lg-wrap { max-width: 560px; margin: 0 auto; padding: 4px 0 40px; }
+.lg-card, .lg-saved, .lg-current {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  padding: 18px;
+  margin-bottom: 14px;
+  animation: lgIn var(--dur-3) var(--ease-out);
+}
+@keyframes lgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.lg-notice {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  background: var(--wash1);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.7;
+  animation: lgIn var(--dur-2) var(--ease-out);
+}
+
+.lg-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .04); margin-bottom: 16px; }
+.lg-tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 9px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-spring);
+}
+.lg-tabs button:hover { color: var(--ink); }
+.lg-tabs button.on { background: var(--gold); color: #04121f; font-weight: 600; }
+.lg-tabs button:active { transform: scale(.96); }
+
+.lg-body { display: flex; flex-direction: column; gap: 4px; animation: lgIn var(--dur-2) var(--ease-out); }
+.lg-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.lg-center { justify-content: center; text-align: center; }
+.lg-foot { text-align: center; color: var(--dim); font-size: 12px; padding-top: 4px; }
+.lg-foot a { color: var(--gold-2); }
+
+.lg-qr { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 2px; }
+.lg-qr img { width: 190px; height: 190px; border-radius: var(--r); background: #fff; padding: 6px; box-sizing: border-box; }
+.lg-qr-tip { font-size: 13px; color: var(--ink); }
+.lg-qr-sub { font-size: 11.5px; color: var(--dim); min-height: 16px; }
+
+.lg-cookie-input { width: 100%; resize: vertical; min-height: 96px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.7; }
+.lg-cookie-meta { margin-top: 8px; font-size: 11.5px; color: var(--dim); }
+.lg-cookie-meta.ok { color: var(--jade); }
+.lg-cookie-meta.bad { color: #ef8a7c; }
+
+.lg-saved-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.lg-saved-head b { font-size: 13px; }
+.lg-saved-head span { font-size: 11.5px; color: var(--dim); }
+.lg-acc { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--r); transition: background-color var(--dur-2) var(--ease-out); }
+.lg-acc + .lg-acc { margin-top: 2px; }
+.lg-acc:hover { background: rgba(255, 255, 255, .04); }
+
+/* ---------- 账号通用 ---------- */
+.auth-panel { display: flex; flex-direction: column; gap: 14px; }
+.auth-head { display: flex; align-items: center; gap: 12px; }
+.auth-avatar { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; display: block; }
+.auth-avatar .cover { width: 100%; height: 100%; border-radius: 50%; }
+.auth-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.auth-main b { font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.auth-main span { font-size: 11.5px; color: var(--dim); }
+.auth-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.auth-hint { font-size: 11.5px; color: var(--dim); line-height: 1.7; }
+.auth-sub { display: flex; align-items: baseline; justify-content: space-between; padding-top: 2px; }
+.auth-sub b { font-size: 13px; }
+.auth-sub span { font-size: 11.5px; color: var(--dim); }
+.auth-empty { font-size: 12px; color: var(--dim); padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r); }
+.auth-list { display: flex; flex-direction: column; gap: 2px; }
+.auth-acc { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); border: 1px solid transparent; transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
+.auth-acc:hover { background: rgba(255, 255, 255, .04); }
+.auth-acc.on { border-color: var(--line-strong); background: var(--wash1); }
+.auth-acc-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.auth-acc-main b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.auth-acc-main span { font-size: 11px; color: var(--dim); }
+
+.auth-cookie { border: 1px solid var(--line); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.auth-cookie-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.auth-cookie-head b { font-size: 12.5px; }
+.auth-cookie-head span { font-size: 11px; color: var(--dim); font-family: ui-monospace, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+
+/* 开关行 */
+.auth-switch { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.auth-switch-main { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.auth-switch-main b { font-size: 13px; }
+.auth-switch-main span { font-size: 11.5px; color: var(--dim); line-height: 1.6; }
+.auth-toggle {
+  width: 44px; height: 24px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, .08); padding: 0; position: relative; cursor: pointer; flex: none;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.auth-toggle i {
+  position: absolute; top: 50%; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--ink); transform: translateY(-50%);
+  transition: left var(--dur-2) var(--ease-spring), background-color var(--dur-2) var(--ease-out);
+}
+.auth-toggle.on { background: var(--gold); border-color: var(--gold); }
+.auth-toggle.on i { left: 23px; background: #04121f; }
+.auth-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12px; padding-top: 10px; }
+.auth-meta span { color: var(--dim); }
+.auth-meta b { font-weight: 500; font-size: 11.5px; color: var(--ink-2); word-break: break-all; text-align: right; }
+
+/* 弹窗内复用 */
+.modal .auth-panel { gap: 12px; }
+.modal .auth-list { max-height: 44vh; overflow: auto; }

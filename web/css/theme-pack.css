@@ -1,0 +1,122 @@
+/* =====================================================================
+   Undula · 主题中心（主题包系统）弹层样式
+   全部类名 undtp- 前缀；沿用 theme.css 的 CSS 变量与 Undula 手感，
+   深色（tide/dusk/abyss/aurora）与浅色（dawn）主题均协调。
+   （theme-pack.js 由 theme-pack 智能体维护，lead 负责接入页面）
+   ===================================================================== */
+
+/* ---------- 弹层头部 ---------- */
+.undtp-head b{flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undtp-head-en{font-size:10px;letter-spacing:.22em;color:var(--dim);font-family:var(--font-sans);white-space:nowrap}
+.undtp-head .icon-btn{margin-left:auto}
+.undtp-head .icon-btn svg{width:15px;height:15px}
+
+/* ---------- 说明行 ---------- */
+.undtp-tip{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 12px;margin-bottom:14px;
+  border:1px solid var(--line);border-radius:var(--r);
+  background:color-mix(in srgb,var(--ink) 3%,transparent);
+  font-size:12px;line-height:1.9;color:var(--dim);
+}
+.undtp-tip svg{flex:none;width:16px;height:16px;color:var(--gold-2);margin-top:4px}
+.undtp-tip kbd{
+  display:inline-block;padding:1px 6px;margin:0 2px;
+  border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:6px;
+  background:var(--panel-2);color:var(--ink-2);
+  font-family:var(--font-sans);font-size:10.5px;line-height:1.7;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* ---------- 上传区 ---------- */
+.undtp-upload{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:22px 16px;margin-bottom:6px;
+  border:1.5px dashed var(--line-strong);border-radius:var(--radius);
+  background:color-mix(in srgb,var(--ink) 2%,transparent);
+  text-align:center;cursor:pointer;outline:none;
+  transition:border-color var(--dur-2) var(--ease-out),
+             background-color var(--dur-2) var(--ease-out),
+             transform var(--dur-1) var(--ease-spring);
+}
+.undtp-upload:hover,
+.undtp-upload.drag{border-color:var(--gold);background:var(--wash1)}
+.undtp-upload.drag{transform:scale(1.01)}
+.undtp-upload:active{transform:scale(.99)}
+.undtp-upload svg{width:26px;height:26px;color:var(--gold-2)}
+.undtp-upload b{font-size:13px;color:var(--ink);font-weight:600}
+.undtp-upload span{font-size:11.5px;color:var(--dim)}
+
+/* ---------- 错误态 ---------- */
+.undtp-err{
+  color:#ff6f7d;font-size:12px;line-height:1.7;
+  margin:4px 2px 10px;white-space:pre-wrap;word-break:break-all;
+}
+.undtp-err[hidden]{display:none}
+
+/* ---------- 主题网格 ---------- */
+.undtp-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));
+  gap:12px;margin-top:4px;
+}
+.undtp-card{
+  position:relative;border:1px solid var(--line);border-radius:var(--r);
+  background:color-mix(in srgb,var(--ink) 4%,transparent);
+  overflow:hidden;cursor:pointer;
+  transition:transform var(--dur-1) var(--ease-spring),
+             border-color var(--dur-2) var(--ease-out),
+             background-color var(--dur-2) var(--ease-out),
+             box-shadow var(--dur-2) var(--ease-out);
+}
+.undtp-card:hover{
+  transform:translateY(-2px);
+  border-color:var(--line-strong);
+  background:color-mix(in srgb,var(--ink) 7%,transparent);
+}
+.undtp-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.undtp-card.on{
+  border-color:var(--gold);
+  background:var(--wash1);
+  box-shadow:0 0 0 1px var(--gold),0 10px 26px -16px var(--gold);
+}
+.undtp-cover{height:86px;background-size:cover;background-position:center}
+.undtp-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.undtp-check{
+  position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;
+  background:var(--gold);color:#04121f;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.undtp-check svg{width:12px;height:12px}
+.undtp-meta{padding:9px 11px 10px}
+.undtp-meta-line{display:flex;align-items:center;gap:6px}
+.undtp-meta b{
+  flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.undtp-meta span{
+  display:block;margin-top:3px;font-size:10.5px;color:var(--dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.undtp-card.on .undtp-meta b{color:var(--gold-2)}
+.undtp-del{
+  flex:none;width:20px;height:20px;padding:0;border:0;border-radius:6px;
+  background:transparent;color:var(--dim);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:color var(--dur-1) var(--ease-out),
+             background-color var(--dur-1) var(--ease-out);
+}
+.undtp-del svg{width:13px;height:13px}
+.undtp-del:hover{color:#ff6f7d;background:rgba(255,111,125,.13)}
+
+/* ---------- 底部按钮 ---------- */
+.undtp-foot{display:flex;justify-content:flex-end;gap:10px}
+.undtp-foot .btn svg{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+
+/* ---------- 小屏适配 ---------- */
+@media (max-width:640px){
+  .undtp-grid{grid-template-columns:repeat(2,1fr)}
+  .undtp-tip{flex-direction:column;gap:6px}
+  .undtp-tip svg{margin-top:0}
+  .undtp-cover{height:70px}
+}

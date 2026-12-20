@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Undula v3 · 界面适配 / 裁切修复（layout-audit-agent 维护）
+   --------------------------------------------------------------------------
+   本文件只做“响应式布局 + 裁切/遮挡”修复，不改变主题配色与视觉语言。
+   加载位置：index.html 中所有既有样式表之后（最后一行 <link rel="stylesheet">）。
+   兼容：>=821px 桌面/平板布局、<=820px 移动布局；不影响 Electron 与浏览器两种运行方式。
+   ========================================================================== */
+
+/* ---------- 1. 歌词页（#/lyrics）：底部「收藏 / 更多」按钮被固定底栏盖住 ----------
+   宽屏（>=821px）时底栏由 liquid.css 改为 position:fixed（--bar-h:92px），
+   普通页面靠 .view 的 padding-bottom 让位；但歌词页 body.lyr-route .view 是
+   padding:0 + overflow:hidden 的一屏布局，整页会一直铺到视口底部，
+   于是 left 列最下方的操作按钮落在底栏下面，既看不见也点不到
+   （1366x768 / 1280x720 / 1024x768 复现，1440x900 正常）。
+   修复：把底栏高度加进 .lyr-inner 的下内边距；短窗口再压缩封面列。 */
+@media (min-width:821px){
+  body.uv-glass.lyr-route .lyr-inner{
+    padding-bottom: calc(clamp(18px,3vh,44px) + var(--bar-h));
+  }
+}
+@media (min-width:821px) and (max-height:820px){
+  .lyr-inner{
+    grid-template-columns: minmax(190px,248px) minmax(0,1fr);
+    gap: clamp(16px,2.4vw,40px);
+    padding-top: 16px;
+  }
+  .lyr-side{ gap: 11px; }
+  .lyr-title{ font-size: 19px; }
+  .lyr-stat{ padding: 7px 6px; }
+  .lyr-acts .btn{ height: 32px; padding: 0 14px; font-size: 12px; }
+}
+
+/* ---------- 2. 歌词侧栏（#lyricPanel）：长歌名穿模 & 右上角按钮点不到 ----------
+   标题 .lyric-head 是 relative + z-index:1 的整行元素，长歌名会一直排到右上角 4 个
+   绝对定位按钮下面（文字压图标），并且标题层把按钮的点击全部吃掉
+   （elementFromPoint 命中 .lyricHead，#lyricClose 点击超时）。
+   修复：标题右侧给按钮让位 + 单行省略 + 不拦截点击，按钮层级抬到标题之上。 */
+#lyricPanel .lyric-head{
+  padding-right: 168px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* 不要在这里禁用 pointer-events：分离态要按住标题栏拖动 */
+}
+#lyricPanel > .lyric-desk,
+#lyricPanel > .lyric-eq,
+#lyricPanel > .lyric-expand,
+#lyricPanel > .lyric-close{ z-index: 9; }
+
+/* ---------- 3. 底栏播放控件分离态（#playerBar.xy-detached 浮窗） ---------- */
+
+/* 3.1 列宽允许收缩 + 右侧按钮组可换行：窗口被拖窄时不再裁切按钮
+   （原 grid 三列最小宽度 150/230/140 + 内边距 ≈568px，浮窗最小 640px 以下就溢出） */
+#playerBar.xy-detached{ grid-template-columns: minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr); }
+#playerBar.xy-detached .pb-right{
+  flex-wrap: wrap;
+  row-gap: 4px;
+  justify-content: flex-end;
+  align-content: center;
+}
+#playerBar.xy-detached .pb-progress{ max-width: none; }
+#playerBar.xy-detached .pb-right .range.vol{ width: 64px; }
+
+/* 3.2 移动布局（<=820px）：layout.css 会隐藏 .pb-center / .pb-right，
+   但分离后的浮窗仍应保留播放控件，否则只剩封面+标题、无法播放/暂停。
+   这里重建紧凑的三段式布局：封面信息 / 播放控制 / 静音+队列。 */
+@media (max-width:820px){
+  #playerBar.xy-detached{
+    grid-template-columns: minmax(0,1fr) auto auto;
+    padding: 12px 12px 0;
+    gap: 8px;
+  }
+  #playerBar.xy-detached .pb-center{ display: flex; }
+  #playerBar.xy-detached .pb-center .pb-controls{ gap: 2px; }
+  #playerBar.xy-detached .pb-center .icon-btn{ width: 28px; height: 28px; }
+  #playerBar.xy-detached .pb-center .icon-btn .ico{ width: 16px; height: 16px; }
+  #playerBar.xy-detached .pb-center .play-btn{ width: 34px; height: 34px; }
+  #playerBar.xy-detached .pb-center .play-btn .ico{ width: 17px; height: 17px; }
+  #playerBar.xy-detached .pb-progress{ display: none; }
+  #playerBar.xy-detached .pb-right{ display: flex; }
+  #playerBar.xy-detached .pb-right > :not(#btnMute):not(#btnQueue){ display: none; }
+  #playerBar.xy-detached .pb-cover{ width: 38px; height: 38px; }
+  #playerBar.xy-detached .pb-title{ font-size: 12px; }
+  #playerBar.xy-detached .pb-sub{ font-size: 10.5px; }
+  /* 浮窗默认几何（win-shell: y = vh - 106 - 34）会压住 58px 高的底部导航，
+     向上让出 30px；用户拖动时仍可自由调整。 */
+  #playerBar.xy-detached{ margin-top: -30px; }
+}
+
+/* 3.3 分离态图钉：liquid.css 把图钉挪到 (6,6)，正好压在 46px 封面正中央，
+   点封面打开播放页会被图钉截走。挪回封面左上角外侧。 */
+#playerBar.xy-detached .xy-pin-player{ left: -8px; top: -8px; }
+
+/* ---------- 4. 移动端队列 / 歌词侧栏：底部抽屉错位 ----------
+   layout.css 的移动端规则是 top:auto;bottom:0（底部抽屉），
+   但后加载的 shell.css 用 .queue,.lyric-panel{top:38px} 覆盖了 top:auto，
+   抽屉变成“从标题栏下沿开始、下方露出半截页面”的悬空浮层（还带着只圆上角的边框）。
+   修复：移动端恢复底部吸附。 */
+@media (max-width:820px){
+  .queue:not(.xy-detached){ top: auto; bottom: 0; }
+  .lyric-panel:not(.xy-detached){ top: auto; bottom: 0; }
+}
+
+/* ---------- 5. 兜底：任何情况下页面不出现横向滚动条 ---------- */
+html, body{ max-width: 100%; overflow-x: hidden; }

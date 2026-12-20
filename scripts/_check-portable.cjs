@@ -1,0 +1,1 @@
+const asar=require('@electron/asar');const a=process.argv[2];try{const m=asar.extractFile(a,'electron/main.js').toString();console.log(JSON.stringify({len:m.length,sanitize:m.includes('sanitizeLog'),aux:m.includes('AUX_KINDS'),lock:m.includes('requestSingleInstanceLock')}))}catch(e){console.log('ERR '+e.message)}

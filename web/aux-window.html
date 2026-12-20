@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="tide">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undula</title>
+<meta name="color-scheme" content="dark light">
+<!-- 与主窗口共用一份主题变量表：辅助窗口没有独立配色，只跟随主窗口主题（aux-window-agent） -->
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/aux-window.css">
+<link rel="stylesheet" href="css/theme-pack.css">
+<link rel="stylesheet" href="css/aux-theme.css">
+</head>
+<body data-kind="">
+<svg class="aux-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5h3v14H8zm5 0h3v14h-3z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 5h2v14H7zm3 7l9 6V6z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 5h2v14h-2zM5 6v12l9-6z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.7-7.5-9.4A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7.5 3.6C19.5 15.3 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.7-7.5-9.4A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7.5 3.6C19.5 15.3 12 20 12 20z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-repeat-one" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 10.5l1.6-1v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3l10 10h3m0 0l-3-3m3 3l-3 3M4 17h3l3-3m4-4l3-3h3m0 0l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M14.4 3l6.6 6.6-2.6 1-1 4.7-4.1-4.1-5.4 5.4-1.4-1.4 5.4-5.4-4.1-4.1 4.7-1z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2m-8 0l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<div id="auxRoot" class="aux-root">
+  <!-- 播放列表 -->
+  <section class="aux-view aux-queue" id="viewQueue" hidden>
+    <header class="aux-head" data-drag>
+      <svg class="ico aux-head-ico"><use href="#i-list"></use></svg>
+      <span class="aux-title">播放列表</span>
+      <span class="aux-count" id="queueCount">0 首</span>
+      <span class="aux-spacer"></span>
+      <button class="aux-mini aux-aot" data-act="aot" type="button" title="置顶此窗口" aria-label="置顶此窗口"><svg class="ico"><use href="#i-pin"></use></svg></button>
+      <button class="aux-mini" data-act="close" type="button" title="收回到主窗口" aria-label="收回到主窗口"><svg class="ico"><use href="#i-close"></use></svg></button>
+    </header>
+    <div class="aux-list" id="queueList" role="listbox" aria-label="播放列表"></div>
+  </section>
+
+  <!-- 歌词侧栏 -->
+  <section class="aux-view aux-lyric" id="viewLyric" hidden>
+    <header class="aux-head" data-drag>
+      <span class="aux-title" id="lyricTitle">歌词</span>
+      <span class="aux-spacer"></span>
+      <button class="aux-mini aux-aot" data-act="aot" type="button" title="置顶此窗口" aria-label="置顶此窗口"><svg class="ico"><use href="#i-pin"></use></svg></button>
+      <button class="aux-mini" data-act="close" type="button" title="收回到主窗口" aria-label="收回到主窗口"><svg class="ico"><use href="#i-close"></use></svg></button>
+    </header>
+    <div class="aux-lrc" id="lyricBody" aria-label="歌词"></div>
+    <footer class="aux-lyric-foot">
+      <button class="aux-icon" data-act="prev" type="button" title="上一首"><svg class="ico"><use href="#i-prev"></use></svg></button>
+      <button class="aux-icon aux-play" data-act="toggle" id="lyricPlay" type="button" title="播放/暂停"><svg class="ico"><use href="#i-play"></use></svg></button>
+      <button class="aux-icon" data-act="next" type="button" title="下一首"><svg class="ico"><use href="#i-next"></use></svg></button>
+      <div class="aux-progress" id="lyricProgress" role="slider" aria-label="播放进度"><i></i></div>
+      <span class="aux-time" id="lyricTime">00:00</span>
+    </footer>
+  </section>
+
+  <!-- 底栏播放控件 -->
+  <section class="aux-view aux-player" id="viewPlayer" hidden>
+    <div class="pb-grip" aria-hidden="true"></div>
+    <button class="pb-cover" id="pbCover" data-act="cover" type="button" title="封面">
+      <img id="pbImg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" hidden>
+      <span id="pbFallback">∞</span>
+    </button>
+    <div class="pb-meta" data-drag>
+      <div class="pb-title" id="pbTitle">未在播放</div>
+      <div class="pb-sub" id="pbSub">Undula</div>
+    </div>
+    <button class="pb-like" data-act="like" id="pbLike" type="button" title="收藏" aria-label="收藏"><svg class="ico"><use href="#i-heart"></use></svg></button>
+    <div class="pb-controls">
+      <button class="aux-icon" data-act="prev" type="button" title="上一首"><svg class="ico"><use href="#i-prev"></use></svg></button>
+      <button class="aux-icon aux-play" data-act="toggle" id="pbPlay" type="button" title="播放/暂停"><svg class="ico"><use href="#i-play"></use></svg></button>
+      <button class="aux-icon" data-act="next" type="button" title="下一首"><svg class="ico"><use href="#i-next"></use></svg></button>
+      <button class="aux-icon" data-act="mode" id="pbMode" type="button" title="列表循环"><svg class="ico"><use href="#i-repeat"></use></svg></button>
+    </div>
+    <div class="pb-progress-wrap">
+      <span class="aux-time" id="pbCur">00:00</span>
+      <div class="aux-progress" id="pbProgress" role="slider" aria-label="播放进度"><i></i></div>
+      <span class="aux-time" id="pbDur">00:00</span>
+    </div>
+    <div class="pb-right">
+      <button class="aux-icon" data-act="mute" id="pbMute" type="button" title="静音"><svg class="ico"><use href="#i-volume"></use></svg></button>
+      <div class="aux-vol" id="pbVol" role="slider" aria-label="音量"><i></i></div>
+      <button class="aux-icon aux-aot" data-act="aot" type="button" title="置顶此窗口" aria-label="置顶此窗口"><svg class="ico"><use href="#i-pin"></use></svg></button>
+      <button class="aux-icon" data-act="close" type="button" title="收回到主窗口" aria-label="收回到主窗口"><svg class="ico"><use href="#i-chevron-down"></use></svg></button>
+    </div>
+  </section>
+
+  <div id="auxHint" class="aux-hint" hidden></div>
+  <div id="auxToast" class="aux-toast" role="status" aria-live="polite"></div>
+
+  <!-- 缩放热区（透明无边框窗口在部分 Windows 上原生边缘缩放不可靠，这里自绘右下/右/下三条） -->
+  <div class="aux-rs aux-rs-e" data-rs="e" aria-hidden="true"></div>
+  <div class="aux-rs aux-rs-s" data-rs="s" aria-hidden="true"></div>
+  <div class="aux-rs aux-rs-se" data-rs="se" aria-hidden="true"></div>
+</div>
+<script src="js/theme-pack.js"></script>
+<script src="js/aux-window.js"></script>
+</body>
+</html>

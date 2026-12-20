@@ -1,0 +1,2 @@
+const asar=require('@electron/asar');const a='C:/Users/Public/UndulaApp4/resources/app.asar';function r(p){for(const q of [p,p.replace(/^\\/,'')]){try{return asar.extractFile(a,q).toString()}catch(e){}}return ''}
+console.log(JSON.stringify({pauseFirst:r('\\web\\js\\player.js').includes('pauseFirst'),mark:r('\\web\\js\\views.js').includes('pauseFirst'),sanitize:r('\\electron\\main.js').includes('sanitizeLog'),winbar:r('\\web\\index.html').includes('win-ctl'),dev:r('\\web\\js\\settings-v3.js').includes('忧郁的流光仙莹伞'),lyric:r('\\web\\js\\core.js').includes('lyricDelay: -120')}))

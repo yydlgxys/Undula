@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="tide">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undula · 桌面歌词</title>
+<!-- 与应用共用一份主题变量表：桌面歌词不再有自己的调色板，只跟随主窗口主题 -->
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/theme-pack.css">
+<style>
+  /* ===== 桌面歌词：透明独立窗口 + 主题变量取色（win-agent） ===== */
+  html, body{
+    width: 100%;
+    height: 100%;
+    background: transparent !important; /* 覆盖 theme.css 的页面底色，保持窗口透明 */
+    overflow: hidden;
+    user-select: none;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* 去掉主题的页面背景层/噪点层：桌面歌词只保留自己的玻璃面板 */
+  body::before, body::after{ display: none !important; }
+  *{ margin: 0; padding: 0; box-sizing: border-box; }
+
+  #app{
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 16px 18px;
+    border-radius: 18px;
+    overflow: hidden;
+    isolation: isolate;
+    /* 液态玻璃：半透明 + 背景模糊 + 左上高光 + 内描边 */
+    background-image:
+      linear-gradient(166deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 26%, rgba(255,255,255,0) 52%),
+      linear-gradient(0deg,
+        color-mix(in srgb, var(--panel-solid) 46%, transparent),
+        color-mix(in srgb, var(--panel-solid) 46%, transparent));
+    border: 1px solid var(--line-strong);
+    -webkit-backdrop-filter: blur(30px) saturate(185%);
+    backdrop-filter: blur(30px) saturate(185%);
+    box-shadow: 0 18px 48px -18px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.18);
+    -webkit-app-region: drag;
+    transition: border-color .3s var(--ease-out), background-color .3s var(--ease-out);
+  }
+  #app::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(120% 82% at 8% 0%, rgba(255,255,255,.18), rgba(255,255,255,0) 58%);
+    mix-blend-mode: screen;
+    opacity: .7;
+  }
+  #app.locked{ -webkit-app-region: no-drag; }
+
+  /* ---- 工具栏：正常文档流，鼠标进入页面即显示 ---- */
+  #toolbar{
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 5px;
+    min-height: 24px;
+    margin-bottom: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s var(--ease-out);
+  }
+  #app.hover #toolbar, #app:hover #toolbar{ opacity: 1; pointer-events: auto; }
+  #app.locked #toolbar{ display: none; }
+  #meta{
+    flex: 1 1 100%;
+    min-width: 0;
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+  .btn{
+    -webkit-app-region: no-drag;
+    height: 21px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--panel-solid) 52%, transparent);
+    color: var(--ink-2);
+    font-size: 10.5px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: background .16s var(--ease-out), color .16s var(--ease-out), border-color .16s var(--ease-out);
+  }
+  .btn:hover{
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+  .btn.on{
+    background: color-mix(in srgb, var(--gold) 22%, transparent);
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+
+  /* ---- 歌词区：自动字号 + 自动换行 ---- */
+  #lyrics{ flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; overflow: hidden; }
+  #line{
+    width: 100%;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    text-align: center;
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: .03em;
+    color: var(--ink);
+    text-shadow: 0 2px 16px rgba(0,0,0,.55);
+    transition: color .25s var(--ease-out);
+  }
+  html[data-theme="dawn"] #line{ text-shadow: 0 1px 10px rgba(255,255,255,.62); }
+  #line.empty{ font-size: 20px !important; color: var(--dim); font-weight: 400; }
+  #tr{
+    width: 100%;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    margin-top: 4px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--dim);
+    text-align: center;
+    max-height: 36px;
+  }
+  #next{
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--dim);
+    opacity: .72;
+    text-align: center;
+    min-height: 15px;
+  }
+  #bar{
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 7px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  #bar i{
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--gold), var(--gold-2));
+    border-radius: 2px;
+    transition: width .2s linear;
+  }
+  /* 锁定按钮：锁定态必须可见（半透明小锁，hover 才明显），带 tooltip；8px 热区由 JS 计算 */
+  #unlockChip{
+    position: absolute;
+    right: 10px;
+    bottom: 12px;
+    z-index: 9;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--panel-solid) 58%, transparent);
+    color: var(--gold-2);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    -webkit-app-region: no-drag;
+    opacity: .42;
+    transition: opacity .18s var(--ease-out), transform .18s var(--ease-out), background .18s var(--ease-out);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    animation: lockBreathe 3.4s ease-in-out infinite;
+  }
+  #app.locked #unlockChip{ display: flex; }
+  #unlockChip:hover, #unlockChip:focus-visible{
+    opacity: 1;
+    transform: scale(1.08);
+    background: color-mix(in srgb, var(--gold) 22%, transparent);
+    animation: none;
+    outline: none;
+  }
+  #unlockChip:active{ transform: scale(.96); }
+  #unlockChip svg{ width: 14px; height: 14px; display: block; pointer-events: none; }
+  #unlockChip .tip{
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 7px);
+    white-space: nowrap;
+    font-size: 10px;
+    line-height: 1;
+    padding: 4px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-2);
+    color: var(--gold-2);
+    opacity: 0;
+    transform: translateY(2px);
+    transition: opacity .15s var(--ease-out), transform .15s var(--ease-out);
+    pointer-events: none;
+  }
+  #unlockChip:hover .tip{ opacity: 1; transform: translateY(0); }
+  @keyframes lockBreathe{ 0%,100%{ opacity: .38; } 50%{ opacity: .58; } }
+  #lockedHint{
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    font-size: 9.5px;
+    color: var(--dim);
+    display: none;
+    pointer-events: none;
+  }
+  #app.locked #lockedHint{ display: block; }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+  /* 流浪地球主题专用头部与 SVG 图标：默认隐藏，内置主题保持原样（由 css/aux-theme.css 在 html.le-sub-theme 下启用） */
+  #dlHud{ display: none; }
+  .dl-ico{ display: none; }
+</style>
+<link rel="stylesheet" href="css/aux-theme.css">
+</head>
+<body>
+<div id="app">
+  <!-- 流浪地球主题 HUD 头（内置主题隐藏；由 aux-theme.css 启用） -->
+  <div id="dlHud" aria-hidden="true">
+    <span class="dl-term"><i class="dl-dot"></i>UEG-LYRIC-TERM / 01</span>
+    <span class="dl-rule"></span>
+    <span class="dl-track" id="dlTrack">STANDBY</span>
+    <span class="dl-mode" id="dlMode">ORBIT</span>
+    <span class="dl-state" id="dlState">IDLE</span>
+  </div>
+  <div id="toolbar">
+    <span id="meta"></span>
+    <button class="btn" data-act="prev" type="button" title="上一首" aria-label="上一首"><svg class="dl-ico dl-ico-prev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h2.2v12H7zM18.5 6v12L9.6 12z"/></svg><span class="dl-txt">上首</span></button>
+    <button class="btn" data-act="toggle" id="playBtn" type="button" title="播放/暂停" aria-label="播放/暂停"><svg class="dl-ico dl-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.5 12z"/></svg><svg class="dl-ico dl-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5h3.2v14H7.5zM13.3 5h3.2v14h-3.2z"/></svg><span class="dl-txt">暂停</span></button>
+    <button class="btn" data-act="next" type="button" title="下一首" aria-label="下一首"><svg class="dl-ico dl-ico-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.8 6H17v12h-2.2zM5.5 6v12l8.9-6z"/></svg><span class="dl-txt">下首</span></button>
+    <button class="btn" data-act="tr" id="trBtn" type="button" title="翻译显示/隐藏" aria-label="翻译显示/隐藏"><svg class="dl-ico dl-ico-tr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.2h9.2M8.6 4.2v2M11.4 6.2c-.4 3.6-2.5 6.5-5.9 8.2M6.4 8.8c1 2.1 2.8 3.9 5.1 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M13.2 19.4l3.3-7.2 3.3 7.2M14.6 16.8h3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl-txt">翻译</span></button>
+    <button class="btn" data-act="font-" type="button" title="减小字号" aria-label="减小字号"><svg class="dl-ico dl-ico-fontdown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 18L8.2 5.6h1.4L14 18M5.7 13.7h6.4M16.4 15.8h4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl-txt">A-</span></button>
+    <button class="btn" data-act="font+" type="button" title="增大字号" aria-label="增大字号"><svg class="dl-ico dl-ico-fontup" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 18L8.2 5.6h1.4L14 18M5.7 13.7h6.4M16.6 15.8h4.8M19 13.4v4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl-txt">A+</span></button>
+    <button class="btn" data-act="lock" id="lockBtn" type="button" title="锁定" aria-label="锁定"><svg class="dl-ico dl-ico-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.4" width="14" height="9.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 14v2.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><svg class="dl-ico dl-ico-unlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.4" width="14" height="9.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.1-1.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 14v2.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="dl-txt">锁定</span></button>
+    <button class="btn" data-act="close" type="button" title="关闭桌面歌词" aria-label="关闭桌面歌词"><svg class="dl-ico dl-ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="dl-txt">关闭</span></button>
+  </div>
+  <div id="lyrics">
+    <div id="line" class="empty">Undula · 桌面歌词</div>
+    <div id="tr"></div>
+    <div id="next"></div>
+  </div>
+  <div id="bar"><i></i></div>
+  <button id="unlockChip" data-act="unlock" type="button" title="解锁桌面歌词（Ctrl+Shift+L）" aria-label="解锁桌面歌词">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10V7.2a4.5 4.5 0 0 1 8.6-1.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="4.4" y="10" width="15.2" height="10.4" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="15" r="1.55" fill="currentColor"/><path d="M12 16.7v2.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <span class="tip">解锁（Ctrl+Shift+L）</span>
+  </button>
+  <div id="lockedHint">已锁定 · 鼠标穿透 · 点右下角小锁解锁</div>
+</div>
+<script src="js/theme-pack.js"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'undula.desklyric.v1';
+  var CFG_KEY = 'undula.config.v1';
+  var MODE_KEY = 'undula.le.prefs.v1';
+  /* 主题 id 与 core.js 一致；旧配置的 night/day/jade/rouge/mountain 会被映射 */
+  var THEME_ALIAS = { night: 'tide', day: 'dawn', jade: 'abyss', rouge: 'dusk', mountain: 'aurora' };
+  var THEMES = { tide: 1, dawn: 1, dusk: 1, abyss: 1, aurora: 1 };
+
+  var opt = { fontSize: 30, showTr: true, locked: false };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    if (typeof saved.fontSize === 'number') opt.fontSize = saved.fontSize;
+    if (typeof saved.showTr === 'boolean') opt.showTr = saved.showTr;
+    if (typeof saved.locked === 'boolean') opt.locked = saved.locked;
+  } catch (e) {}
+
+  var app = document.getElementById('app');
+  var lyricsEl = document.getElementById('lyrics');
+  var lineEl = document.getElementById('line');
+  var trEl = document.getElementById('tr');
+  var nextEl = document.getElementById('next');
+  var metaEl = document.getElementById('meta');
+  var playBtn = document.getElementById('playBtn');
+  var trBtn = document.getElementById('trBtn');
+  var lockBtn = document.getElementById('lockBtn');
+  var unlockChip = document.getElementById('unlockChip');
+  var barFill = document.querySelector('#bar i');
+  var api = window.xyDesktop && window.xyDesktop.desktopLyric;
+  var hudTrack = document.getElementById('dlTrack');
+  var hudMode = document.getElementById('dlMode');
+  var hudState = document.getElementById('dlState');
+
+  var lastPayload = null;
+  var theme = 'tide';
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch (e) {} }
+
+  /* ---------- 主题：只读主窗口主题，桌面歌词无独立配色 ---------- */
+  function normalizeTheme(id) {
+    id = String(id == null ? '' : id).trim();
+    if (THEME_ALIAS[id]) id = THEME_ALIAS[id];
+    if (THEMES[id]) return id;
+    /* 1.1.0 主题包：保留包 id，交由 applyTheme → UndulaThemePack.apply 注入样式 */
+    if (window.UndulaThemePack && typeof window.UndulaThemePack.isPack === 'function' && window.UndulaThemePack.isPack(id)) return id;
+    return 'tide';
+  }
+  function readCfgTheme() {
+    try {
+      var cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      return normalizeTheme(cfg && cfg.theme);
+    } catch (e) { return 'tide'; }
+  }
+  function applyTheme(id) {
+    /* 1.1.0 主题包：先由 UndulaThemePack.apply 注入包样式并取 base，再做内置白名单归一化 */
+    var base = id;
+    if (window.UndulaThemePack && window.UndulaThemePack.apply) base = window.UndulaThemePack.apply(id);
+    theme = normalizeTheme(base);
+    /* 只用 html 上的 data-theme：theme.css 的五套主题变量都在这一层，body 不再挂旧主题 */
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+
+  /* ---------- 按可用高度自动缩小字号并换行 ---------- */
+  function fitText() {
+    if (!lyricsEl.clientHeight) return;
+    if (lineEl.classList.contains('empty')) { lineEl.style.fontSize = '20px'; return; }
+    var max = Math.max(16, Math.min(56, opt.fontSize));
+    var trShown = opt.showTr && !!trEl.textContent;
+    var trH = trShown ? Math.min(trEl.offsetHeight, 36) + 4 : 0;
+    var avail = lyricsEl.clientHeight - trH - (nextEl.offsetHeight || 15) - 4;
+    if (avail < 18) avail = Math.max(24, lyricsEl.clientHeight * 0.6);
+    lineEl.style.fontSize = max + 'px';
+    var lo = 14, hi = max, best = 14;
+    for (var i = 0; i < 8; i++) {
+      var mid = (lo + hi) / 2;
+      lineEl.style.fontSize = mid + 'px';
+      if (lineEl.scrollHeight <= avail + 1) { best = mid; lo = mid; }
+      else hi = mid;
+    }
+    lineEl.style.fontSize = (Math.round(best * 10) / 10) + 'px';
+    lineEl.style.maxHeight = avail + 'px';
+  }
+
+  /* ---------- 主题 HUD 辅助（不改变原控制契约） ---------- */
+  function setBtnLabel(btn, text) {
+    if (!btn) return;
+    var span = btn.querySelector('.dl-txt');
+    if (span) span.textContent = text; else btn.textContent = text;
+  }
+  /* HUD 模式：跟随主窗口场景（localStorage undula.le.prefs.v1；不拦截主流程） */
+  var MODE_LABELS = { space: 'ORBIT', mining: 'MINING', icefield: 'ICEFIELD' };
+  function readMode() {
+    try { var p = JSON.parse(localStorage.getItem(MODE_KEY) || '{}'); return MODE_LABELS[p && p.mode] ? p.mode : 'space'; } catch (e) { return 'space'; }
+  }
+  function applyMode() {
+    var m = readMode();
+    app.setAttribute('data-mode', m);
+    if (hudMode) hudMode.textContent = MODE_LABELS[m] || 'ORBIT';
+  }
+  function paintState() {
+    var state = opt.locked ? 'LOCK' : (lastPayload ? (lastPayload.playing ? 'PLAY' : 'PAUSE') : 'IDLE');
+    app.setAttribute('data-dl-state', state);
+    if (hudState) hudState.textContent = state;
+    app.classList.toggle('is-playing', !!(lastPayload && lastPayload.playing));
+    app.classList.toggle('is-paused', !(lastPayload && lastPayload.playing));
+  }
+
+  function paintStyle() {
+    trBtn.classList.toggle('on', !!opt.showTr);
+    trEl.style.display = opt.showTr ? '' : 'none';
+    setBtnLabel(lockBtn, opt.locked ? '解锁' : '锁定');
+    app.classList.toggle('locked', !!opt.locked);
+    app.classList.toggle('is-locked', !!opt.locked);
+    paintState();
+    syncHoverWithLock();
+    fitText();
+  }
+
+  /* ---------- 锁定态鼠标穿透热区 ----------
+   * 穿透时渲染层收不到 mousedown/click，只能靠 mousemove（主进程 forward:true 转发）判断指针
+   * 是否进入锁定按钮热区（按钮 rect 外扩 8px）：命中 → 请求主进程临时关闭穿透，按钮即可收到真实
+   * click；离开热区 / 失焦 / 解锁 → 立即恢复整窗穿透。400ms 保活一次，主进程 1.5s 无续约会兜底恢复。 */
+  var LOCK_HOTSPOT_PAD = 8;
+  var lastMouse = { x: -1, y: -1 };
+  var hoverLock = false;
+  var hoverKeep = null;
+  function lockHotspotRect() {
+    if (!unlockChip || !opt.locked) return null;
+    var r = unlockChip.getBoundingClientRect();
+    if (!r || !r.width || !r.height) return null;
+    return { l: r.left - LOCK_HOTSPOT_PAD, t: r.top - LOCK_HOTSPOT_PAD, r: r.right + LOCK_HOTSPOT_PAD, b: r.bottom + LOCK_HOTSPOT_PAD };
+  }
+  function inLockHotspot(x, y) {
+    var rect = lockHotspotRect();
+    return !!rect && x >= rect.l && x <= rect.r && y >= rect.t && y <= rect.b;
+  }
+  function tellLockHover(inside) {
+    if (!api || !api.setLockHover) return;
+    var rect = inside ? lockHotspotRect() : null;
+    var box = rect ? { x: rect.l, y: rect.t, w: rect.r - rect.l, h: rect.b - rect.t } : null;
+    try { api.setLockHover(!!inside, box); } catch (e) {}
+  }
+  function setHoverLock(inside) {
+    inside = !!inside && !!opt.locked;
+    if (hoverLock === inside) {
+      if (inside) tellLockHover(true); // 保活续约，避免主进程兜底超时恢复穿透
+      return;
+    }
+    hoverLock = inside;
+    tellLockHover(inside);
+    if (inside) {
+      if (!hoverKeep) hoverKeep = setInterval(function () { if (opt.locked && hoverLock) tellLockHover(true); }, 400);
+    } else if (hoverKeep) {
+      clearInterval(hoverKeep);
+      hoverKeep = null;
+    }
+  }
+  function syncHoverWithLock() {
+    if (!opt.locked) { setHoverLock(false); return; }
+    if (lastMouse.x >= 0 && inLockHotspot(lastMouse.x, lastMouse.y)) setHoverLock(true);
+  }
+  function onMouseMove(e) {
+    lastMouse.x = e.clientX;
+    lastMouse.y = e.clientY;
+    if (!opt.locked) {
+      if (hoverLock) setHoverLock(false);
+      return;
+    }
+    setHoverLock(inLockHotspot(e.clientX, e.clientY));
+  }
+
+  /* ---------- 渲染 ---------- */
+  function paint(data) {
+    lastPayload = data;
+    if (!data) return;
+    if (data.theme) applyTheme(data.theme);
+    var hasLine = !!(data.line && String(data.line).trim());
+    lineEl.textContent = hasLine ? data.line : (data.title || 'Undula');
+    lineEl.classList.toggle('empty', !hasLine);
+    trEl.textContent = (opt.showTr && data.tr) ? data.tr : '';
+    nextEl.textContent = data.next ? ('下一句：' + data.next) : '';
+    metaEl.textContent = (data.title || '') + (data.artist ? ' · ' + data.artist : '');
+    if (playBtn) setBtnLabel(playBtn, data.playing ? '暂停' : '播放');
+    if (hudTrack) hudTrack.textContent = ((data.title || '') + (data.artist ? ' · ' + data.artist : '')) || 'STANDBY';
+    paintState();
+    var pct = Math.max(0, Math.min(1, Number(data.progress) || 0));
+    barFill.style.width = (pct * 100) + '%';
+    fitText();
+  }
+
+  function control(action) {
+    if (action === 'lock') {
+      /* 锁定/解锁切换（修旧 bug：原来第二次点击仍然只发 lock） */
+      var next = !opt.locked;
+      opt.locked = next; save(); paintStyle();
+      if (api && api.control) api.control(next ? 'lock' : 'unlock');
+      return;
+    }
+    if (action === 'unlock') {
+      opt.locked = false; save(); paintStyle();
+      if (api && api.control) api.control('unlock');
+      return;
+    }
+    if (action === 'font+') { opt.fontSize = Math.min(56, opt.fontSize + 2); save(); paintStyle(); return; }
+    if (action === 'font-') { opt.fontSize = Math.max(16, opt.fontSize - 2); save(); paintStyle(); return; }
+    if (action === 'tr') { opt.showTr = !opt.showTr; save(); paintStyle(); if (lastPayload) paint(lastPayload); return; }
+    if (action === 'close') { if (api && api.close) api.close(); else window.close(); return; }
+    if (api && api.control) api.control(action);
+  }
+
+  document.addEventListener('click', function (e) {
+    var act = e.target.closest('[data-act]');
+    if (act) { control(act.getAttribute('data-act')); }
+  });
+  app.addEventListener('mouseenter', function () { app.classList.add('hover'); });
+  app.addEventListener('mouseleave', function () {
+    app.classList.remove('hover');
+    setHoverLock(false);
+  });
+  document.addEventListener('mousemove', onMouseMove, { capture: true, passive: true });
+  document.addEventListener('mouseleave', function () { setHoverLock(false); });
+  window.addEventListener('blur', function () { setHoverLock(false); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) setHoverLock(false); });
+  window.addEventListener('beforeunload', function () { setHoverLock(false); });
+  window.addEventListener('resize', fitText);
+  /* localStorage 兜底：同源窗口（主窗口）改主题后 storage 事件会同步到这里 */
+  window.addEventListener('storage', function (e) {
+    if (e.key === CFG_KEY) applyTheme(readCfgTheme());
+    if (e.key === MODE_KEY) applyMode();
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { fitText(); }).observe(app);
+  if (api) {
+    if (api.onData) api.onData(function (data) { paint(data); });
+    if (api.onState) api.onState(function (st) {
+      if (!st) return;
+      if (typeof st.locked === 'boolean') {
+        opt.locked = st.locked;
+        save();
+        paintStyle();
+      }
+    });
+    if (api.onLockHoverReset) api.onLockHoverReset(function () { setHoverLock(false); });
+    /* 主窗口主题切换 → 主进程广播 → 这里同步；getTheme 补齐窗口刚创建时的首帧 */
+    if (api.onTheme) api.onTheme(function (t) { applyTheme(t); });
+    if (api.getTheme) {
+      try {
+        api.getTheme().then(function (res) { if (res && res.theme) applyTheme(res.theme); }).catch(function () {});
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 启动 ---------- */
+  (function boot() {
+    var params = {};
+    try {
+      String(location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) {
+        if (!kv) return;
+        var p = kv.split('=');
+        params[decodeURIComponent(p[0])] = decodeURIComponent(p.slice(1).join('=') || '');
+      });
+    } catch (e) {}
+    applyTheme(params.theme || readCfgTheme());
+    applyMode();
+    paintStyle();
+    app.classList.add('hover');
+    setTimeout(function () { app.classList.remove('hover'); }, 1200);
+    if (api && api.ready) api.ready();
+    /* 浏览器直接打开验证：desktop-lyric.html?demo=1&theme=dusk */
+    if (params.demo === '1') {
+      var demo = {
+        title: '演示歌曲', artist: 'Undula',
+        line: '这是一句桌面歌词', tr: 'This is a desktop lyric line',
+        next: '下一句歌词', playing: true, progress: 0.42
+      };
+      paint(demo);
+      setInterval(function () {
+        demo.progress = (demo.progress + 0.01) % 1;
+        paint(demo);
+      }, 500);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
