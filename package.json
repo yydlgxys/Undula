@@ -1,0 +1,20 @@
+{
+  "name": "dsh-profile-desktop",
+  "private": true,
+  "dependencies": {
+    "@local/dsh-electron-packager": "link:C:/Users/张林铠/Desktop/万能文件夹/插件/dsh-electron-packager",
+    "@local/github-panel": "link:C:/Users/张林铠/Desktop/给亲爱的蓝色大肥鱼的文件夹/github-panel",
+    "dsh-ue-asset": "^0.1.10"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "dsh-ue-asset",
+        "@local/dsh-electron-packager",
+        "@local/github-panel"
+      ]
+    }
+  }
+}

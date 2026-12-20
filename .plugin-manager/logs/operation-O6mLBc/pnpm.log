@@ -1,0 +1,12 @@
+✓ Lockfile passes supply-chain policies (verified 19d ago)
+Update available! 11.28.5 → 12.26.0.
+Changelog: https://pnpm.io/v/12.26.0
+To update, run: Invoke-WebRequest https://get.pnpm.io/install.ps1 -UseBasicParsing | Invoke-Expression
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Already up to date
+Progress: resolved 1, reused 0, downloaded 0, added 0, done
+
+dependencies:
++ @local/dsh-electron-packager 1.0.0 <- ..\..\..\Desktop\dsh-electron-packager
+
+Done in 883ms using pnpm v11.28.5

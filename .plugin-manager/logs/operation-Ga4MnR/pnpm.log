@@ -1,0 +1,9 @@
+✓ Lockfile passes supply-chain policies (verified 19d ago)
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Already up to date
+Progress: resolved 1, reused 0, downloaded 0, added 0, done
+
+dependencies:
++ @local/dsh-electron-packager 1.0.0 <- ..\..\..\Desktop\万能文件夹\插件\dsh-electron-packager
+
+Done in 654ms using pnpm v11.28.5
